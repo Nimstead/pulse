@@ -41,7 +41,7 @@
       {/if}
     {:else}<p class="notice">No previous snapshot loaded. The handover covers your current list; changes over time will appear after you load a snapshot.</p>{/if}
     <div class="handover-head">
-      <div><h3>Your team handover</h3><p>Includes the full analysed list, priorities, source dates{baseline ? ' and comparison' : ''}. Verify asset and version applicability before acting.</p></div>
+      <div><h2>Your team handover</h2><p>Includes the full analysed list, priorities, source dates{baseline ? ' and comparison' : ''}. Verify asset and version applicability before acting.</p></div>
     </div>
     <details>
       <summary>Preview handover text</summary>
@@ -56,7 +56,7 @@
   .snapshot-report { border-top: 1px solid var(--rule); padding-top: 0.8rem; margin-bottom: 1.25rem; }
   .handover-head { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 0.8rem 1.5rem; }
   .handover-head > div:first-child { flex: 1 1 22rem; }
-  h3 { font: 700 clamp(1.25rem, 2vw, 1.5rem)/1.25 var(--display); letter-spacing: -0.02em; margin: 0; }
+  h2 { font: 700 clamp(1.25rem, 2vw, 1.5rem)/1.25 var(--display); letter-spacing: -0.02em; margin: 0; }
   p { max-width: 72ch; margin: 0.45rem 0 0; color: var(--ink-2); font-size: 0.9375rem; }
   .sources, .comparison-basis, .private-note { font-size: 0.8125rem; margin-top: 0.8rem; }
   .change-summary { font-size: 1.0625rem; margin-top: 1rem; color: var(--ink); }

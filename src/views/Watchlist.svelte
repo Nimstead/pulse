@@ -249,7 +249,7 @@
 </script>
 
 <header class="view-head">
-  <h2>Your CVEs</h2>
+  <h1>Your CVEs</h1>
   <p>Paste CVE IDs or drop a scanner export to build a prioritised queue.</p>
 </header>
 
@@ -293,7 +293,7 @@
     {#if err}<p class="err" role="alert">{err}</p>{/if}
   </div>
   <aside class="privacy">
-    <h3 class="kicker">Your list stays in this browser</h3>
+    <h2 class="kicker">Your list stays in this browser</h2>
     <p>Analysis runs here, using the same public files for everyone. Your CVE list is never uploaded.</p>
     <p><b>Nothing is saved automatically.</b> Reloading or closing this tab wipes the session. Download a snapshot to keep it.</p>
     <details><summary>How privacy works</summary><ul>
@@ -307,7 +307,7 @@
 
 {#if stale}
   <section class="stale" role="alert">
-    <h3>Results are hidden because the input changed</h3>
+    <h2>Results are hidden because the input changed</h2>
     <p>The textarea contains {num(parsed.ids.length)} unique CVE ID{parsed.ids.length === 1 ? '' : 's'}. The previous result used {num(watch.ids.length)} ID{watch.ids.length === 1 ? '' : 's'} and contains {num(n)} analysed CVE{n === 1 ? '' : 's'}, plus {num(watch.missing.length)} not found and {num(watch.rejected.length)} rejected. Reanalyse to show results. The previous analysis remains in this tab, but its charts and exports are unavailable until the input matches again or you reanalyse.</p>
   </section>
 {:else if watch.ids.length}
@@ -317,14 +317,14 @@
     {#if watch.missing.length || watch.rejected.length}
       <details class="unmatched">
         <summary>Review {num(watch.missing.length + watch.rejected.length)} unmatched CVE{watch.missing.length + watch.rejected.length === 1 ? '' : 's'}</summary>
-        {#if watch.missing.length}<h3 class="kicker">Not in the NVD feed ({num(watch.missing.length)})</h3><p>{watch.missing.join(', ')}. Check the IDs; very new CVEs can take a day to appear.</p>{/if}
-        {#if watch.rejected.length}<h3 class="kicker">Rejected by the CVE program ({num(watch.rejected.length)})</h3><p>{watch.rejected.join(', ')}. These IDs were rejected. Check the CVE record for the reason and any replacement ID before closing a finding.</p>{/if}
+        {#if watch.missing.length}<h2 class="kicker">Not in the NVD feed ({num(watch.missing.length)})</h2><p>{watch.missing.join(', ')}. Check the IDs; very new CVEs can take a day to appear.</p>{/if}
+        {#if watch.rejected.length}<h2 class="kicker">Rejected by the CVE program ({num(watch.rejected.length)})</h2><p>{watch.rejected.join(', ')}. These IDs were rejected. Check the CVE record for the reason and any replacement ID before closing a finding.</p>{/if}
       </details>
     {/if}
   </section>
   {#if snapshot && watch.baseline && !busy}
     <section class="comparison-summary" aria-label="Snapshot comparison summary">
-      <h3>Changes since your saved snapshot</h3>
+      <h2>Changes since your saved snapshot</h2>
       <p>Compared with public data from {dateShort(watch.baseline.generated.slice(0, 10))}.</p>
       {#if comparison.error}<p role="alert">{comparison.error} You can still use the current analysis.</p>
       {:else}<p class="change-counts" role="status"><b>{num(comparisonCounts.changed)}</b> with changed signals · <b>{num(comparisonCounts.added)}</b> added to the list · <b>{num(comparisonCounts.removed)}</b> removed from the list</p>{/if}
@@ -335,7 +335,7 @@
   {#if snapshot && !busy}<SnapshotActions {snapshot} baseline={watch.baseline} includeDeadlines={ui.kevDeadlines} />{/if}
   {#if !n}
     <section class="no-match" role="status">
-      <h3>No CVEs matched this analysis</h3>
+      <h2>No CVEs matched this analysis</h2>
     </section>
     {#if snapshot && !busy}<SnapshotReport {snapshot} {comparison} baseline={watch.baseline} includeDeadlines={ui.kevDeadlines} {openCve} />{/if}
   {/if}
@@ -491,7 +491,7 @@
 
 <style>
   .comparison-summary { border-top: 1px solid var(--rule); padding-top: 1rem; margin-bottom: 1.5rem; }
-  .comparison-summary h3 { margin: 0; font: 700 1.25rem/1.25 var(--display); }
+  .comparison-summary h2 { margin: 0; font: 700 1.25rem/1.25 var(--display); }
   .comparison-summary p { margin: 0.5rem 0; max-width: 72ch; font-size: 0.875rem; color: var(--ink-2); }
   .comparison-summary .change-counts { font-size: 1rem; color: var(--ink); }
   .comparison-summary button { min-height: 2.75rem; font-weight: 600; }
@@ -535,7 +535,8 @@
   .privacy li::before { content: ''; position: absolute; left: 0; top: 0.7em; width: 8px; height: 2px; background: var(--ink); }
   .headline { font: 500 clamp(1.25rem, 2.4vw, 1.6rem)/1.35 var(--display); letter-spacing: -0.02em; max-width: 62ch; margin: 0 0 1.5rem; }
   .stale { border-left: 4px solid var(--ink); padding: 0.8rem 1rem; margin: 1rem 0 1.5rem; background: var(--shade); }
-  .stale h3, .stale p { margin: 0; }
+  .stale h2, .stale p { margin: 0; }
+  .stale h2, .no-match h2 { font-size: 1.17em; }
   .stale p { margin-top: 0.35rem; color: var(--ink-2); }
   .filter-label { display: block; font-weight: 700; margin: 0 0 0.35rem; }
   .filters { display: grid; grid-template-columns: minmax(12rem, 1fr) minmax(11rem, 0.5fr); gap: 0 1rem; max-width: 42rem; }
@@ -552,7 +553,6 @@
   .sm { font-size: 0.75rem; color: var(--ink-3); }
   .overdue { color: var(--ink); font-weight: 700; }
   .no-match { border-top: 2px solid var(--rule-strong); padding: 1rem 0; margin: 1rem 0; }
-  .no-match h3 { margin: 0; }
   td.desc { max-width: 46ch; }
   .phone-signal, .phone-priority, .phone-hint { display: none; }
   @media (max-width: 600px) {

@@ -72,7 +72,7 @@
       slideData = {
         headline: text(band.querySelector('.headline')),
         basis: text(band.querySelector('.basis')) || `Selected period: ${monthShort(sel[0].ym)} – ${monthShort(sel.at(-1)!.ym)}. Counts cover complete months.`,
-        vitals: [...band.querySelectorAll('.sign')].map((sign, i) => ({ label: text(sign.querySelector('h3')), value: values[i], note: text(sign.querySelector('.cmp')) })),
+        vitals: [...band.querySelectorAll('.sign')].map((sign, i) => ({ label: text(sign.querySelector('h2')), value: values[i], note: text(sign.querySelector('.cmp')) })),
         comparison: indexed ? { labels: [...indexed.labels], cves: [...indexed.cvesN], kev: [...indexed.kevN], subtitle: `Plain counts, on separate scales, ${monthShort(indexed.from)} – ${monthShort(indexed.to)}.${indexed.context ? ` ${monthShort(indexed.base)} provides comparison context before the selected period.` : ''}` } : null,
         footer: provenance(),
       }
@@ -171,14 +171,14 @@
 <div class="summary" bind:this={band}>
 <section class="lead">
   <div>
-  <h2 class="headline">
+  <h1 class="headline">
     <!-- nowrap pairs keep each footnote button on the line of the word it annotates -->
     {#if !selFull.length}This month is still in progress.
     {:else if trend != null}New CVEs: {yearWord(trend).replace(/ \S+$/, '')} <span class="nw">{yearWord(trend).split(' ').at(-1)}.<Fn n={1} /></span>
     {:else}{num(N)} CVEs published {monthShort(selFull[0].ym)} to <span class="nw">{monthShort(selFull.at(-1)!.ym)}.<Fn n={1} /></span>{/if}
     {#if trend != null && kevTrend != null}New <mark>KEV listings</mark>: {yearWord(kevTrend).replace(/ in a year$/, '')}.<Fn n={2} />
     {:else if share}Since {monthShort(sel[0].ym)}, about 1 in {num(1 / share)} is confirmed <span class="nw"><mark>exploited</mark>.<Fn n={2} /></span>{/if}
-  </h2>
+  </h1>
   <p class="term">KEV is CISA’s Known Exploited Vulnerabilities catalogue.</p>
   {#if !selFull.length}<p class="basis">{num(sum(sel, (m) => m.n))} CVEs published so far in {monthLong(sel[0].ym)}. Monthly charts include partial counts; year-on-year comparisons need complete months.</p>{/if}
   {#if trend != null}{@const w = selFull.slice(-12)}<p class="basis">{kevTrend != null ? 'Both trends compare' : 'The publication trend compares'} {monthShort(w[0].ym)} – {monthShort(w.at(-1)!.ym)} with the 12 months before{#if kevTrend != null}: CVEs by publication month, KEV listings by the month CISA added them{/if}.</p>{/if}
@@ -210,19 +210,19 @@
 {#if selFull.length}
 <section class="pulse" aria-label="Vital signs for {monthLong(latest.ym)}">
   <div class="sign">
-    <h3>CVEs published · {monthLong(latest.ym)}<Fn n={1} /></h3>
+    <h2>CVEs published · {monthLong(latest.ym)}<Fn n={1} /></h2>
     <p class="big">{num(tPub.current)}</p>
     <p class="cmp">{#if record}<b>The highest month on record.</b>{' '}{/if}Previous 12-month average {num(pubAvg)} a month</p>
     {@render spark(traces[0], false)}
   </div>
   <div class="sign">
-    <h3>New KEV listings · {monthLong(latest.ym)}<Fn n={2} /></h3>
+    <h2>New KEV listings · {monthLong(latest.ym)}<Fn n={2} /></h2>
     <p class="big">{num(tKev.current)}<i class="seal" aria-hidden="true"></i></p>
     <p class="cmp"><b>{(latest.kev / Math.max(0.1, kevAvg)).toFixed(1)}×</b> the previous 12-month average ({kevAvg.toFixed(1)} a month)</p>
     {@render spark(traces[1], true)}
   </div>
   <div class="sign">
-    <h3>Median days to KEV · 12 months to {monthShort(latest.ym)}<Fn n={3} /></h3>
+    <h2>Median days to KEV · 12 months to {monthShort(latest.ym)}<Fn n={3} /></h2>
     <p class="big">{lagNow == null ? '—' : num(tLag.current)}<span class="unit">days</span></p>
     <p class="cmp">{#if lagBefore != null && lagNow != null}<b>{lagNow < lagBefore ? 'Down' : lagNow > lagBefore ? 'Up' : 'Level'} from {num(lagBefore)} days</b> the year before.{' '}{/if}From CVE publication to CISA listing.</p>
     {@render spark(traces[2], false)}
@@ -236,12 +236,12 @@
     csv={() => indexed.labels.map((l, i) => ({ month: l, cves_12mo: indexed.cvesN[i], kev_12mo: indexed.kevN[i] }))}>
     <div class="pair">
       <div>
-        <h4 class="ph">CVEs published, last 12 months <b>{cUp >= 0 ? '+' : ''}{cUp}% in a year</b></h4>
+        <h3 class="ph">CVEs published, last 12 months <b>{cUp >= 0 ? '+' : ''}{cUp}% in a year</b></h3>
         <Lines label="CVEs published, rolling 12 months" labels={indexed.labels} height={220}
           lines={[{ key: 'c', label: 'CVEs', endLabel: num(indexed.cvesN.at(-1)!), values: indexed.cvesN, tone: 'focus', color: 'var(--vol)' }]} />
       </div>
       <div>
-        <h4 class="ph kevh">Added to KEV, last 12 months <b>{kUp >= 0 ? '+' : ''}{kUp}% in a year</b></h4>
+        <h3 class="ph kevh">Added to KEV, last 12 months <b>{kUp >= 0 ? '+' : ''}{kUp}% in a year</b></h3>
         <Lines label="KEV listings, rolling 12 months" labels={indexed.labels} height={220}
           lines={[{ key: 'k', label: 'KEV listings', endLabel: num(indexed.kevN.at(-1)!), values: indexed.kevN, tone: 'focus', color: 'var(--kev)' }]} />
       </div>
@@ -259,7 +259,7 @@
 
 {#if why}
 <section class="year-context" aria-labelledby="year-context-title">
-  <h3 id="year-context-title">Current-year context · {thisY}</h3>
+  <h2 id="year-context-title">Current-year context · {thisY}</h2>
   <p>This comparison is independent of the selected period: {thisY} so far against all of {lastY}. {growth[0].name}, {growth[1].name} and {growth[2].name} had the largest absolute increases in published CVEs and account for <b>{pct(why.share)}</b> of the increase. {#if why.share <= 1}The remaining {pct(1 - why.share)} comes from other vendors.{:else}Declines elsewhere offset part of their increase.{/if}<Fn n={6} /></p>
 </section>
 {/if}
@@ -353,7 +353,7 @@
   .nw { white-space: nowrap; }
   @container (max-width: 16rem) { .headline .nw { white-space: normal; } }
   .year-context { border-top: 1px solid var(--rule); padding: 1.25rem 0; margin-bottom: 1rem; }
-  .year-context h3 { font-size: 1.25rem; }
+  .year-context h2 { font-size: 1.25rem; }
   .year-context p { max-width: 75ch; color: var(--ink-2); margin: 0.5rem 0 0; }
   .export-error { font-size: 0.875rem; color: var(--ink-2); max-width: 60ch; }
 
@@ -378,7 +378,7 @@
   .copy:hover { background: var(--paper); color: var(--ink); }
   .sign { display: flex; flex-direction: column; padding: 0 clamp(1rem, 2.5vw, 2.25rem); border-left: 1px solid var(--band-line); min-width: 0; }
   .sign:first-of-type { padding-left: 0; border-left: 0; }
-  .sign h3 { font: 600 0.6875rem/1.3 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ash); }
+  .sign h2 { font: 600 0.6875rem/1.3 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ash); }
   .big { margin: 0.75rem 0 0; font: 800 clamp(3rem, 5.6vw, 5rem)/0.86 var(--display); letter-spacing: -0.055em; white-space: nowrap; }
   .seal { display: inline-block; width: 0.16em; height: 0.16em; background: var(--seal); vertical-align: top; margin: 0.04em 0 0 0.06em; }
   .unit { font-size: 0.24em; font-weight: 600; letter-spacing: 0; margin-left: 0.35em; color: var(--ash); }

@@ -474,6 +474,12 @@ await check('vendor pages stand alone, fit a phone and open a CVE record in the 
   await link.click()
   await p.locator('dialog[open]').getByText(id).first().waitFor()
   assert.equal((await p.request.get(origin + '/kev.xml')).status(), 200)
+  for (const [path, heading] of [['/kev-statistics/', 'CISA KEV statistics'], ['/ransomware-cves/', 'CVEs used in ransomware attacks']]) {
+    await p.goto(origin + path)
+    await p.getByRole('heading', { level: 1, name: heading }).waitFor()
+    assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path + ' must not scroll sideways')
+    assert.equal(await p.getByRole('button').count(), 0)
+  }
 })
 await check('weekly product jump moves keyboard focus and continues at the target', async p => {
   await p.setViewportSize({ width: 390, height: 844 })
@@ -589,7 +595,7 @@ await check('masthead controls remain visible with enlarged text at every breakp
     await p.setViewportSize({ width, height: 1000 })
     for (const scale of [100, 200]) {
       await p.evaluate(scale => { document.documentElement.style.fontSize = scale + '%' }, scale)
-      const clipped = await p.locator('.masthead').evaluate(header => [...header.querySelectorAll('h1, button')].filter(el => {
+      const clipped = await p.locator('.masthead').evaluate(header => [...header.querySelectorAll('.lockup, button')].filter(el => {
         const r = el.getBoundingClientRect()
         return r.left < 0 || r.right > innerWidth
       }).map(el => el.getAttribute('aria-label') || el.textContent))
@@ -607,7 +613,7 @@ await check('source notes take keyboard users directly to the referenced figure'
   await figure.waitFor()
   assert.match(new URL(p.url()).pathname, /severity/)
   assert(await figure.evaluate(el => el === document.activeElement))
-  assert.match(await figure.locator('h3').innerText(), /CVEs NVD has not analysed/)
+  assert.match(await figure.locator('h2').innerText(), /CVEs NVD has not analysed/)
   assert(await figure.evaluate(el => el.getBoundingClientRect().top >= 0 && el.getBoundingClientRect().top < innerHeight / 2))
 })
 

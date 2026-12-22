@@ -89,7 +89,7 @@
 </script>
 
 <header class="view-head">
-  <h2>This week</h2>
+  <h1>This week</h1>
   <p class="insight"><b>{num(newKev.length)}</b> new KEV listing{newKev.length === 1 ? '' : 's'} in the last {windowDays} days, compared with {num(prevKevN)} in the {windowDays} days before.{#if newRansom}{' '}{num(newRansom)} of the new listings {newRansom === 1 ? 'has' : 'have'} known ransomware use.{/if}</p>
   <p>New KEV entries{ui.kevDeadlines ? ", federal deadlines" : ""} and elevated EPSS for your shift handover. Match these signals to your assets before acting. <a href="/kev.xml">Get new KEV listings by RSS</a></p>
   {#if nvdLag}<p class="coverage">NVD publication data in this view runs through {dateShort(recent.latest)}; the selected {windowDays}-day window ends {dateShort(today)}. New CVE counts may be partial.</p>{/if}
@@ -108,7 +108,7 @@
 {#if start.length}
   <section class="start" aria-labelledby="start-h">
     <div class="start-head">
-      <div><h3 id="start-h">Start here</h3><details class="ranking-notes"><summary>How this list is ordered</summary><p class="rank">{#if ui.kevDeadlines}KEV due dates that passed in this window or fall today, then new KEV listings, then other dates due in the next {windowDays} days, then{:else}New KEV listings, then{/if} up to 2 fresh CVEs with the highest available EPSS. Check asset and version applicability before prioritising action.</p></details></div>
+      <div><h2 id="start-h">Start here</h2><details class="ranking-notes"><summary>How this list is ordered</summary><p class="rank">{#if ui.kevDeadlines}KEV due dates that passed in this window or fall today, then new KEV listings, then other dates due in the next {windowDays} days, then{:else}New KEV listings, then{/if} up to 2 fresh CVEs with the highest available EPSS. Check asset and version applicability before prioritising action.</p></details></div>
       <span class="acts"><button class="copytext" onclick={brief}>{copied || (copyError ? 'Retry copy' : 'Copy as text')}</button><button class="copytext" onclick={saveHandover}>Download handover</button><button class="copytext" onclick={() => downloadCsv(start.map((x, i) => ({ snapshot_date: today, rank: i + 1, cve: x.id, product: x.what, status: x.why, ...(ui.kevDeadlines ? { deadline: x.due } : {}), facts: x.facts })), 'start-here')}>CSV</button></span>
     </div>
     {#if copyError}<p class="export-error" role="alert">{copyError}</p>{/if}
@@ -201,7 +201,7 @@
   .start-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
   .start-head > div { flex: 1 1 20rem; }
   .start .rank { margin: 0.2rem 0 0; font-size: 0.875rem; color: var(--ink-3); }
-  .start h3 { font: 700 1.25rem/1.2 var(--display); letter-spacing: -0.02em; }
+  .start h2 { font: 700 1.25rem/1.2 var(--display); letter-spacing: -0.02em; }
   .copytext { background: var(--paper); border: 2px solid var(--ink); padding: 0.5rem 0.85rem; min-height: 2.75rem; font: 700 0.8125rem/1.1 var(--sans); color: var(--ink); cursor: pointer; min-width: 7.5rem; transition: background-color 150ms, color 150ms; }
   .acts { display: inline-flex; flex-wrap: wrap; gap: 0.5rem; }
   .export-error { margin: 0.75rem 0 0; font-size: 0.875rem; color: var(--ink-2); }

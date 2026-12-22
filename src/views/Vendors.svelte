@@ -57,7 +57,7 @@
 </script>
 
 <header class="view-head">
-  <h2>Vendors and weaknesses</h2>
+  <h1>Vendors and weaknesses</h1>
   {#if !kevIn.length}
     <p class="insight">No KEV listings from {monthShort(m0)} to {monthShort(m1)}. CISA began the catalogue in November 2021. The CVE counts and lifetime vendor profiles remain available below.</p>
   {:else if mostKev.length}
@@ -87,10 +87,10 @@
           <Bars label="{current.key} CVEs per year" labels={vendors.years} height={150}
             series={[{ key: 'n', label: 'CVEs', color: 'var(--vol)', values: current.byYear }]}
             tick={(l, i) => ((vendors.years.length - 1 - i) % 5 === 0 ? l : null)} />
-          <h4 class="kicker sec">Top products</h4>
+          <h3 class="kicker sec">Top products</h3>
           <Rows rows={(current.products ?? []).map((p) => ({ key: p.key, label: productName(current.key, p.key), value: p.total, kev: p.kev }))} showRate valueLabel="CVEs, all time" kevLabel="KEV, all time" />
           {#if vendorKev.length}
-            <h4 class="kicker sec">Exploited CVEs · all time</h4>
+            <h3 class="kicker sec">Exploited CVEs · all time</h3>
             <p class="list-count">{expandedVendor === current.key ? `All ${num(vendorKev.length)} exploited CVEs` : `Latest ${num(Math.min(12, vendorKev.length))} of ${num(vendorKev.length)} exploited CVEs`}</p>
             <ul class="kl" id="vendor-kev-list">
               {#each expandedVendor === current.key ? vendorKev : vendorKev.slice(0, 12) as k (k.id)}

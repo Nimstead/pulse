@@ -54,7 +54,7 @@
 <figure id="figure-{n}" tabindex="-1" bind:this={node}>
   <figcaption>
     <div class="head">
-      <h3 class="cap"><span class="fig">Figure {n}.</span> <span class="title">{title}</span></h3>
+      <h2 class="cap"><span class="fig">Figure {n}.</span> <span class="title">{title}</span></h2>
       {#if sub}<p class="sub">{sub}</p>{/if}
     </div>
     <div class="actions" data-no-export>

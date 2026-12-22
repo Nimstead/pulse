@@ -12,6 +12,8 @@ for (const [path, evidence] of [['', 'Latest additions to KEV'], ['exploitation'
     assert.match(html, /href="\/week\/"/)
     assert.doesNotMatch(html, /(?:src|href)="\.\/assets\//)
     assert.match(html, /Sources and notes/)
+    assert.equal(html.match(/<h1[\s>]/g)?.length, 1)
+    assert.doesNotMatch(html, /<h1[^>]*><a href="\/"/, 'the main heading must name the page, not the product')
   })
 }
 test('vendor pages are complete without JavaScript, linked and in the sitemap', async () => {
@@ -22,6 +24,17 @@ test('vendor pages are complete without JavaScript, linked and in the sitemap', 
   assert.doesNotMatch(html, /<script type="module"/)
   assert.match(await readFile('dist/vendors/index.html', 'utf8'), /href="\/vendors\/microsoft\/"/)
   assert.ok((await readFile('dist/sitemap.xml', 'utf8')).includes('<loc>https://pulse.nimstead.systems/vendors/palo-alto-networks/</loc>'))
+})
+test('statistics and ransomware pages are complete without JavaScript, linked and in the sitemap', async () => {
+  const xml = await readFile('dist/sitemap.xml', 'utf8'), home = await readFile('dist/index.html', 'utf8')
+  for (const [path, heading, evidence] of [['kev-statistics', 'CISA KEV statistics', /<th scope="row"[^>]*>2023<\/th>\s*<td class="r">\d+</], ['ransomware-cves', 'CVEs used in ransomware attacks', /href="\/exploitation\/#\?cve=CVE-/]]) {
+    const html = await readFile(`dist/${path}/index.html`, 'utf8')
+    assert.ok(html.includes(`<h1>${heading}</h1>`))
+    assert.match(html.replace(/<!--.*?-->/g, ''), evidence)
+    assert.doesNotMatch(html, /<script type="module"|NaN|undefined/)
+    assert.ok(home.includes(`href="/${path}/"`))
+    assert.ok(xml.includes(`<loc>https://pulse.nimstead.systems/${path}/</loc>`))
+  }
 })
 test('the KEV feed is published and discoverable', async () => {
   assert.match(await readFile('dist/kev.xml', 'utf8'), /<item><title>CVE-/)
@@ -37,7 +50,7 @@ test('Latin fonts ship inside the CSS and the CSP allows them', async () => {
 })
 test('sitemap advertises public reports and robots points to it', async () => {
   const xml = await readFile('dist/sitemap.xml', 'utf8')
-  for (const path of ['', 'exploitation/', 'severity/', 'vendors/', 'week/']) assert.ok(xml.includes(`<loc>https://pulse.nimstead.systems/${path}</loc>`))
-  assert.doesNotMatch(xml, /watchlist|#|cve=/)
+  for (const path of ['', 'exploitation/', 'severity/', 'vendors/', 'week/', 'watchlist/']) assert.ok(xml.includes(`<loc>https://pulse.nimstead.systems/${path}</loc>`))
+  assert.doesNotMatch(xml, /#|cve=/)
   assert.match(await readFile('dist/robots.txt', 'utf8'), /Sitemap: https:\/\/pulse.nimstead.systems\/sitemap.xml/)
 })

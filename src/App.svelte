@@ -152,7 +152,7 @@
 
 <header class="wrap masthead">
   <!-- product lockup: company in ExtraBold, product word in Regular; the seal belongs to the company mark only -->
-  <h1><a href="/" onclick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); go('overview') }}><span class="co">Nimstead</span> <span class="prod">Pulse</span></a></h1>
+  <p class="lockup"><a href="/" onclick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); go('overview') }}><span class="co">Nimstead</span> <span class="prod">Pulse</span></a></p>
   {#if !Page}<div class="tools">
     <button class="search" onclick={() => (ui.search = true)} aria-label="Find a CVE or vendor" aria-keyshortcuts="Control+K Meta+K">
       <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.75" /><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" /></svg>
@@ -213,6 +213,8 @@
           <li><a href="https://nvd.nist.gov/">NVD</a></li>
           <li><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA KEV</a></li>
           <li><a href="https://www.first.org/epss/">FIRST EPSS</a></li>
+          <li><a href="/kev-statistics/">KEV statistics</a></li>
+          <li><a href="/ransomware-cves/">Ransomware CVEs</a></li>
           <li><a href="/kev.xml">New KEV listings (RSS)</a></li>
           <li><a href="#notes" onclick={(e) => { e.preventDefault(); const n = document.getElementById('notes') as HTMLDetailsElement | null; if (n) { n.open = true; notes.origin = null; n.scrollIntoView(); n.focus({ preventScroll: true }) } }}>Method notes</a></li>
         </ul></div>
@@ -236,9 +238,9 @@
   .issue .series { font-weight: 700; color: var(--band-fg); }
   .src { margin-left: auto; }
   .masthead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; padding-top: 1.25rem; padding-bottom: 1.25rem; }
-  h1 { font: 400 clamp(1.6rem, 3vw, 1.85rem)/1 var(--display); letter-spacing: -0.045em; }
-  h1 a { text-decoration: none; display: inline-block; padding: 0.2rem 0; }
-  @media (max-width: 360px) { h1 { font-size: 1.4rem; } }
+  .lockup { margin: 0; font: 400 clamp(1.6rem, 3vw, 1.85rem)/1 var(--display); letter-spacing: -0.045em; }
+  .lockup a { text-decoration: none; display: inline-block; padding: 0.2rem 0; }
+  @media (max-width: 360px) { .lockup { font-size: 1.4rem; } }
   .co { font-weight: 800; }
   .tools { display: flex; flex-wrap: wrap; gap: 0.5rem; max-width: 100%; }
   .search, .theme {
@@ -285,7 +287,7 @@
   .closing .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 2.5rem 3rem; }
   .mark { justify-self: start; display: grid; gap: 0.75rem; font: 800 clamp(2.5rem, 7vw, 5rem)/0.86 var(--display); letter-spacing: -0.055em; color: var(--band-fg); text-decoration: none; }
   .mark:hover small { color: var(--band-fg); }
-  .links { display: flex; gap: clamp(2rem, 5vw, 4.5rem); }
+  .links { display: flex; flex-wrap: wrap; gap: clamp(2rem, 5vw, 4.5rem); }
   .links h2 { font: 600 0.6875rem/1.3 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ash); margin: 0 0 0.6rem; }
   .links ul { list-style: none; margin: 0; padding: 0; }
   .links a { display: inline-block; padding: 0.625rem 0; font-size: 0.9375rem; line-height: 1.6; color: var(--band-fg); text-decoration: none; } /* 44px tall targets */

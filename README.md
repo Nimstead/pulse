@@ -45,7 +45,7 @@ Any static host works too: run `npm run data && npm run build` and serve `dist/`
 - Counts use NVD publication month and exclude rejected CVEs.
 - KEV is not an exhaustive list of exploited CVEs, and EPSS is a probability. The site's footnotes say so wherever it matters.
 - Everything the app opens on is one file, `public/data/startup.json`, and the Latin fonts are inlined in the CSS because some company web filters block separate font files. A filter that blocks the JSON leaves the prerendered report readable, but not interactive.
-- `scripts/prerender.mjs` also writes a script-free page per vendor with five or more KEV listings (`/vendors/{slug}/`, grouped by CISA's vendor name) and an RSS feed of the 50 newest listings (`/kev.xml`).
+- `scripts/prerender.mjs` also writes a script-free page per vendor with five or more KEV listings (`/vendors/{slug}/`, grouped by CISA's vendor name), KEV statistics by year (`/kev-statistics/`), CVEs used in ransomware (`/ransomware-cves/`) and an RSS feed of the 50 newest listings (`/kev.xml`).
 - Lookup data is sharded by CVE number (`public/data/cve/{year}-{n}.json`), so a lookup fetches only one small file.
 
 ## Privacy: "Your CVEs"
