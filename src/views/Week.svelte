@@ -91,7 +91,7 @@
 <header class="view-head">
   <h2>This week</h2>
   <p class="insight"><b>{num(newKev.length)}</b> new KEV listing{newKev.length === 1 ? '' : 's'} in the last {windowDays} days, compared with {num(prevKevN)} in the {windowDays} days before.{#if newRansom}{' '}{num(newRansom)} of the new listings {newRansom === 1 ? 'has' : 'have'} known ransomware use.{/if}</p>
-  <p>New KEV entries{ui.kevDeadlines ? ", federal deadlines" : ""} and elevated EPSS for your shift handover. Match these signals to your assets before acting.</p>
+  <p>New KEV entries{ui.kevDeadlines ? ", federal deadlines" : ""} and elevated EPSS for your shift handover. Match these signals to your assets before acting. <a href="/kev.xml">Get new KEV listings by RSS</a></p>
   {#if nvdLag}<p class="coverage">NVD publication data in this view runs through {dateShort(recent.latest)}; the selected {windowDays}-day window ends {dateShort(today)}. New CVE counts may be partial.</p>{/if}
 </header>
 

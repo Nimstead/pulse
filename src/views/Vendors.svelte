@@ -4,6 +4,7 @@
   import Rows from '../components/Rows.svelte'
   import Bars from '../components/Bars.svelte'
   import Period from '../components/Period.svelte'
+  import VendorLinks from '../components/VendorLinks.svelte'
   import { ui } from '../lib/state.svelte'
   import { num, dateShort, monthShort, titleCase, productName, type Month, type Ranked, type Kev } from '../lib/data'
 
@@ -114,6 +115,8 @@
   <Rows rows={cRows} byKev={cby === 'kev'} valueLabel="CVEs {y0.slice(2)}–{y1.slice(2)}" kevLabel="KEV in period" trendLabel="10-year trend" />
   {#snippet notes()}CVEs that NVD marks as having insufficient information or "Other" weakness types are left out. Injection and memory-safety classes top this list.{/snippet}
 </Figure>
+
+<VendorLinks {kev} />
 
 <style>
   .toggle { display: inline-flex; border: 2px solid var(--ink); margin-bottom: 1rem; }

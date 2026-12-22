@@ -14,6 +14,19 @@ for (const [path, evidence] of [['', 'Latest additions to KEV'], ['exploitation'
     assert.match(html, /Sources and notes/)
   })
 }
+test('vendor pages are complete without JavaScript, linked and in the sitemap', async () => {
+  const html = await readFile('dist/vendors/microsoft/index.html', 'utf8')
+  assert.match(html, /<title>Microsoft exploited vulnerabilities: \d+ CVEs in CISA KEV/)
+  assert.ok(html.includes('rel="canonical" href="https://pulse.nimstead.systems/vendors/microsoft/"'))
+  assert.ok(html.match(/<tr>/g).length > 300)
+  assert.doesNotMatch(html, /<script type="module"/)
+  assert.match(await readFile('dist/vendors/index.html', 'utf8'), /href="\/vendors\/microsoft\/"/)
+  assert.ok((await readFile('dist/sitemap.xml', 'utf8')).includes('<loc>https://pulse.nimstead.systems/vendors/palo-alto-networks/</loc>'))
+})
+test('the KEV feed is published and discoverable', async () => {
+  assert.match(await readFile('dist/kev.xml', 'utf8'), /<item><title>CVE-/)
+  assert.match(await readFile('dist/index.html', 'utf8'), /type="application\/rss\+xml"[^>]*href="\/kev\.xml"/)
+})
 // Company web filters block separate font files; the CSP must allow the inlined ones.
 test('Latin fonts ship inside the CSS and the CSP allows them', async () => {
   const [, name] = (await readFile('dist/index.html', 'utf8')).match(/href="\/(assets\/[^"]+\.css)"/)

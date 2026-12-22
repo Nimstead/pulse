@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, tick } from 'svelte'
+  import { onMount, tick, type Component } from 'svelte'
   import { routePath, readLocation, ROUTES } from './lib/routes'
   import { isoWeek, dateLong, num, type Month, type Kev, type Meta, type Epss, type Ranked } from './lib/data'
   import { readPeriod } from './lib/period'
@@ -18,7 +18,8 @@
 
   type Data = { months: Month[]; kev: Kev[]; meta: Meta; epss: Epss; vendors: { years: string[]; rows: Ranked[] }; cwe: { years: string[]; rows: Ranked[]; names?: Record<string, string> }; recent: Recent }
 
-  let { initialData: data }: { initialData: Data } = $props()
+  // `page` replaces the report on prerendered pages that ship without JavaScript
+  let { initialData: data, page: Page }: { initialData: Data; page?: Component } = $props()
   let theme = $state<string>(typeof document === 'undefined' ? '' : document.documentElement.dataset.theme ?? '')
   let systemDark = $state(false)
   try { theme = localStorage.getItem('theme') ?? '' } catch {}
@@ -152,7 +153,7 @@
 <header class="wrap masthead">
   <!-- product lockup: company in ExtraBold, product word in Regular; the seal belongs to the company mark only -->
   <h1><a href="/" onclick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); go('overview') }}><span class="co">Nimstead</span> <span class="prod">Pulse</span></a></h1>
-  <div class="tools">
+  {#if !Page}<div class="tools">
     <button class="search" onclick={() => (ui.search = true)} aria-label="Find a CVE or vendor" aria-keyshortcuts="Control+K Meta+K">
       <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.75" /><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" /></svg>
       <span>Find a CVE or vendor</span><kbd>{isMac ? '⌘' : 'Ctrl'} K</kbd>
@@ -161,7 +162,7 @@
       {#if dark}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor" /><g stroke="currentColor" stroke-width="1.5">{#each [0, 45, 90, 135, 180, 225, 270, 315] as a (a)}<line x1="8" y1="0.8" x2="8" y2="2.8" transform="rotate({a} 8 8)" />{/each}</g></svg>
       {:else}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7z" fill="currentColor" /></svg>{/if}
     </button>
-  </div>
+  </div>{/if}
 </header>
 
 <nav class="nav" class:single-row={singleRow} aria-label="Sections" bind:this={nav}>
@@ -175,7 +176,7 @@
 <main class="wrap" id="main" tabindex="-1" bind:this={main}>
   {#if data}
     <SourceStatus meta={data.meta} />
-    {#key ui.route}
+    {#if Page}<Page />{:else}{#key ui.route}
       <div class="view">
         {#if ui.route === 'overview'}<Overview months={data.months} kev={data.kev} vendors={data.vendors} {partial} {today} {openCve} {go} />
         {:else if ui.route === 'exploitation'}<Exploitation months={data.months} kev={data.kev} {openCve} />
@@ -184,7 +185,7 @@
         {:else if ui.route === 'week'}<Week kev={data.kev} recent={data.recent} {today} {openCve} />
         {:else}<Watchlist months={data.months} {kevById} epss={data.epss} cwe={data.cwe.rows} cweNames={data.cwe.names ?? {}} shards={data.meta.shards} indexParts={data.meta.indexParts} {today} {openCve} meta={data.meta} />{/if}
       </div>
-    {/key}
+    {/key}{/if}
   {:else}
     <div class="loading" aria-busy="true"><span></span><span></span><span></span></div>
   {/if}
@@ -212,6 +213,7 @@
           <li><a href="https://nvd.nist.gov/">NVD</a></li>
           <li><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA KEV</a></li>
           <li><a href="https://www.first.org/epss/">FIRST EPSS</a></li>
+          <li><a href="/kev.xml">New KEV listings (RSS)</a></li>
           <li><a href="#notes" onclick={(e) => { e.preventDefault(); const n = document.getElementById('notes') as HTMLDetailsElement | null; if (n) { n.open = true; notes.origin = null; n.scrollIntoView(); n.focus({ preventScroll: true }) } }}>Method notes</a></li>
         </ul></div>
         <div><h2>Project</h2><ul>
