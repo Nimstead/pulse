@@ -323,7 +323,7 @@ def main():
         "nvd": max(stamps), "kev": {"version": kev_raw.get("catalogVersion"), "released": kev_raw.get("dateReleased")},
         "epss": epss_meta, **totals,
     }
-    # one file for everything the app opens on: company web filters return 403 for small number-only files they cannot categorise
+    # one file for everything the app opens on, so it always starts from a single consistent snapshot
     files["startup.json"] = {"months": files.pop("monthly.json"),
                              **{k: files.pop(f"{k}.json") for k in ("kev", "meta", "epss", "vendors", "cwe", "recent")}}
     shutil.rmtree(OUT / "cve", ignore_errors=True)  # drop shards from older layouts

@@ -1,7 +1,7 @@
 import { mount, tick } from 'svelte'
 import App from './App.svelte'
 import { watch } from './views/Watchlist.svelte'
-import { load } from './lib/data'
+import { DataLoadError, load } from './lib/data'
 import { ui, feed } from './lib/state.svelte'
 import { readPeriod } from './lib/period'
 import { readLocation } from './lib/routes'
@@ -39,10 +39,16 @@ async function start() {
       field?.focus({ preventScroll: true })
       if (selection) field?.setSelectionRange(...selection)
     }
-  } catch {
+  } catch (e) {
     status.setAttribute('role', 'alert')
+    // The host serves this file to everyone, so a 403 almost always comes from a filter on the visitor's network.
+    const blocked = e instanceof DataLoadError && e.status === 403
+    const watchlist = !!target.querySelector('#watch-text')
     const message = document.createElement('p')
-    message.textContent = target.querySelector('#watch-text')
+    if (blocked) message.textContent = `Your network appears to have blocked Pulse's data file, so ${watchlist
+      ? 'private analysis could not start. Your pasted text is still here.'
+      : 'filters and search are unavailable. The published report is still here to read.'} Ask your IT team to allow ${location.hostname}, then retry.`
+    else message.textContent = watchlist
       ? 'Private analysis could not start because the public data did not load. Your pasted text is still here. Retry without reloading this page.'
       : 'Interactive data could not be loaded. The published report remains available. Retry without reloading this page.'
     const retry = document.createElement('button')

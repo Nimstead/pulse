@@ -22,7 +22,7 @@ export type Meta = {
 export type CveRow = [string, string, string, number | null, string, string, string, string, number | null, string]
 
 const cache = new Map<string, Promise<unknown>>()
-class DataLoadError extends Error {
+export class DataLoadError extends Error {
   status: number
   constructor(name: string, status: number) {
     super(`Could not load ${name} (${status})`)

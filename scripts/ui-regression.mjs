@@ -448,6 +448,20 @@ await check('startup failure replaces preparing with retry and preserves private
     assert(!p.url().includes('CVE-'))
   } finally { release(); await p.unrouteAll({ behavior: 'wait' }) }
 })
+await check('a 403 on the data names the network block, keeps the report and can be retried', async p => {
+  await p.route('**/data/startup.json', route => route.fulfill({ status: 403, contentType: 'text/html', body: 'Blocked' }))
+  for (const [path, evidence] of [['/', /filters and search are unavailable/], ['/watchlist/', /Your pasted text is still here/]]) {
+    await p.goto(origin + path)
+    const alert = p.getByRole('alert').filter({ hasText: 'Your network appears to have blocked' })
+    await alert.waitFor()
+    assert.match(await alert.innerText(), evidence)
+    assert.match(await alert.innerText(), new RegExp(`allow ${new URL(origin).hostname}, then retry`))
+    assert(await p.locator('main').isVisible())
+  }
+  await p.unroute('**/data/startup.json')
+  await p.getByRole('button', { name: 'Retry loading data', exact: true }).click()
+  await p.waitForFunction(() => location.hash.includes('from=') && !document.querySelector('#startup-status, #analysis-startup'))
+})
 await check('weekly product jump moves keyboard focus and continues at the target', async p => {
   await p.setViewportSize({ width: 390, height: 844 })
   await visit(p, '/week/')
