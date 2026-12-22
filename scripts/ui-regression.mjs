@@ -143,7 +143,7 @@ await check('PNG capture includes bars while their entrance animation is running
 await check('input and caret survive the initial static-to-interactive transition', async p => {
   let release
   const hold = new Promise(resolve => { release = resolve })
-  await p.route('**/data/meta.json', async route => { await hold; await route.continue() })
+  await p.route('**/data/startup.json', async route => { await hold; await route.continue() })
   try {
     await p.goto(origin + '/watchlist/', { waitUntil: 'domcontentloaded' })
     const field = p.getByLabel('CVE list', { exact: true })
@@ -252,7 +252,7 @@ await check('browser Back closes loaded and loading case records and restores pa
 await check('file controls explain startup readiness and import successfully once enabled', async p => {
   let release
   const hold = new Promise(resolve => { release = resolve })
-  await p.route('**/data/meta.json', async route => { await hold; await route.continue() })
+  await p.route('**/data/startup.json', async route => { await hold; await route.continue() })
   try {
     await p.goto(origin + '/watchlist/', { waitUntil: 'domcontentloaded' })
     assert(await p.getByLabel('Choose file', { exact: true }).isDisabled())
@@ -431,7 +431,7 @@ await check('vendor search from a case closes the case and focuses the new profi
 await check('startup failure replaces preparing with retry and preserves private input', async p => {
   let release
   const hold = new Promise(resolve => { release = resolve })
-  await p.route('**/data/meta.json', async route => { await hold; await route.fulfill({ status: 503, body: 'Unavailable' }) })
+  await p.route('**/data/startup.json', async route => { await hold; await route.fulfill({ status: 503, body: 'Unavailable' }) })
   try {
     await p.goto(origin + '/watchlist/', { waitUntil: 'domcontentloaded' })
     const input = p.getByLabel('CVE list', { exact: true })
@@ -440,7 +440,7 @@ await check('startup failure replaces preparing with retry and preserves private
     const retry = p.getByRole('button', { name: 'Retry loading data', exact: true })
     await retry.waitFor()
     assert.equal(await p.getByText(/Preparing private analysis/).count(), 0)
-    await p.unroute('**/data/meta.json')
+    await p.unroute('**/data/startup.json')
     await retry.click()
     await p.waitForFunction(() => location.hash.includes('from='))
     assert.equal(await input.inputValue(), 'private note CVE-2024-3400 CVE-2021-44228')
@@ -637,7 +637,7 @@ await check('private case records present their signals before description house
 await check('chart CSV files retain the source snapshot and interpretation context', async p => {
   for (const [route, figure] of [['/', '1'], ['/week/', '15']]) {
     await visit(p, route)
-    const meta = await (await p.request.get(origin + '/data/meta.json')).json()
+    const { meta } = await (await p.request.get(origin + '/data/startup.json')).json()
     const pending = p.waitForEvent('download')
     await p.getByRole('button', { name: `Download Figure ${figure} data as CSV`, exact: true }).click()
     const stream = await (await pending).createReadStream()

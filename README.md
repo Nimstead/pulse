@@ -44,6 +44,7 @@ Any static host works too: run `npm run data && npm run build` and serve `dist/`
 
 - Counts use NVD publication month and exclude rejected CVEs.
 - KEV is not an exhaustive list of exploited CVEs, and EPSS is a probability. The site's footnotes say so wherever it matters.
+- Everything the app opens on is one file, `public/data/startup.json`, and the Latin fonts are inlined in the CSS. Company web filters return 403 for small number-only JSON and separate font files.
 - Lookup data is sharded by CVE number (`public/data/cve/{year}-{n}.json`), so a lookup fetches only one small file.
 
 ## Privacy: "Your CVEs"

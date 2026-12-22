@@ -21,8 +21,11 @@ function embedFonts() {
   return Promise.all(faces.map(async (r) => {
     const url = r.style.getPropertyValue('src').match(/url\("?([^")]+)"?\)/)?.[1]
     if (!url) return ''
-    const blob = await (await fetch(url)).blob()
-    const data = await new Promise<string>((res) => { const f = new FileReader(); f.onload = () => res(String(f.result)); f.readAsDataURL(blob) })
+    let data = url // already a data URL in the built CSS, where the CSP forbids fetching it; a file in dev
+    if (!url.startsWith('data:')) {
+      const blob = await (await fetch(url)).blob()
+      data = await new Promise<string>((res) => { const f = new FileReader(); f.onload = () => res(String(f.result)); f.readAsDataURL(blob) })
+    }
     return `@font-face{font-family:${r.style.getPropertyValue('font-family')};font-weight:${r.style.getPropertyValue('font-weight')};src:url(${data.replace(/^data:[^;]*/, 'data:font/woff2')})}`
   })).then((css) => css.join(''), () => '')
 }

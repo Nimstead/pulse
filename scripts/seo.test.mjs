@@ -14,6 +14,14 @@ for (const [path, evidence] of [['', 'Latest additions to KEV'], ['exploitation'
     assert.match(html, /Sources and notes/)
   })
 }
+// Company web filters block separate font files; the CSP must allow the inlined ones.
+test('Latin fonts ship inside the CSS and the CSP allows them', async () => {
+  const [, name] = (await readFile('dist/index.html', 'utf8')).match(/href="\/(assets\/[^"]+\.css)"/)
+  const css = await readFile(`dist/${name}`, 'utf8')
+  assert.equal(css.match(/url\("?data:font\/woff2/g)?.length, 2)
+  assert.doesNotMatch(css, /-latin-wght-normal[^)]*\.woff2/)
+  for (const file of ['dist/_headers', 'dist/index.html']) assert.match(await readFile(file, 'utf8'), /font-src 'self' data:/)
+})
 test('sitemap advertises public reports and robots points to it', async () => {
   const xml = await readFile('dist/sitemap.xml', 'utf8')
   for (const path of ['', 'exploitation/', 'severity/', 'vendors/', 'week/']) assert.ok(xml.includes(`<loc>https://pulse.nimstead.systems/${path}</loc>`))

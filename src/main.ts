@@ -19,11 +19,8 @@ async function start() {
   status.setAttribute('role', 'status')
   status.textContent = target.querySelector('#watch-text') ? 'Preparing private analysis. File imports will be available when the public data loads.' : 'Loading interactive data…'
   try {
-    const [m, kev, meta, epss, vendors, cwe, recent] = await Promise.all([
-      load<Data['months']>('monthly.json'), load<Data['kev']>('kev.json'), load<Data['meta']>('meta.json'),
-      load<Data['epss']>('epss.json'), load<Data['vendors']>('vendors.json'), load<Data['cwe']>('cwe.json'), load<Data['recent']>('recent.json'),
-    ])
-    const months = m.filter((x) => x.ym >= '1999-01')
+    const { months: all, kev, meta, epss, vendors, cwe, recent } = await load<Data>('startup.json')
+    const months = all.filter((x) => x.ym >= '1999-01')
     const { route, params, windowDays, kevDeadlines, vendorSort, cweSort } = readLocation(location.pathname, location.hash)
     const [from, to] = readPeriod(months.map((m) => m.ym), params.get('from'), params.get('to'))
     Object.assign(ui, { route, from, to, windowDays, kevDeadlines, vendorSort, cweSort, vendor: params.get('vendor') ?? '', cve: params.get('cve') ?? '' })

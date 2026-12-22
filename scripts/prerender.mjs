@@ -4,7 +4,7 @@ import { readFile, writeFile, mkdir, rm } from 'node:fs/promises'
 // Reuse the interactive report components and data; never maintain a second set of figures.
 await build({ build: { ssr: 'src/entry-server.ts', outDir: '.prerender', copyPublicDir: false } })
 const { renderReport, ROUTES, routePath } = await import('../.prerender/entry-server.js')
-const data = Object.fromEntries(await Promise.all(['monthly', 'kev', 'meta', 'epss', 'vendors', 'cwe', 'recent'].map(async (name) => [name === 'monthly' ? 'months' : name, JSON.parse(await readFile(`public/data/${name}.json`, 'utf8'))])))
+const data = JSON.parse(await readFile('public/data/startup.json', 'utf8'))
 data.months = data.months.filter((m) => m.ym >= '1999-01')
 const template = await readFile('dist/index.html', 'utf8')
 const escape = (s) => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
